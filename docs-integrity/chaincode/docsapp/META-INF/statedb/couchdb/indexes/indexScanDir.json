@@ -1,0 +1,7 @@
+{
+  "index": { "fields": ["docType", "dirId", "startedAt"] },
+  "ddoc": "indexScanDirDoc",
+  "name": "indexScanDir",
+  "type": "json"
+}
+

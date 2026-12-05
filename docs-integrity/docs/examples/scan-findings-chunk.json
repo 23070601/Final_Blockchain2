@@ -1,0 +1,46 @@
+{
+  "docType": "scanFindings",
+  "scanId": "SCAN-DIR-0001-20261205011500",
+  "chunkNo": 0,
+  "findings": [
+    {
+      "path": "invoices/INV-001.txt",
+      "type": "DELETED",
+      "severity": "HIGH",
+      "expected": {
+        "sha256": "18b60b947dc0953c3faf6ce01f7373b870bf42fbc099d730b71d3ff66d7c9ac6",
+        "mtimeMs": 1700000000000
+      },
+      "actual": null,
+      "mtimeForged": false,
+      "mtimeDirection": null
+    },
+    {
+      "path": "ledger/2026-q1.csv",
+      "type": "MODIFIED",
+      "severity": "CRITICAL",
+      "expected": {
+        "sha256": "cf1d85699d2affcbd563b78fdc7a40668881fc17011d375aac8b9ecae1d43771",
+        "mtimeMs": 1700000000000
+      },
+      "actual": {
+        "sha256": "1c86e16bdd299df7f983d2512cf15713415dcc05082b765e21e07b6431804c5c",
+        "mtimeMs": 1700000000000
+      },
+      "mtimeForged": true,
+      "mtimeDirection": null
+    },
+    {
+      "path": "ledger/backdoor.txt",
+      "type": "ADDED",
+      "severity": "HIGH",
+      "expected": null,
+      "actual": {
+        "sha256": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+        "mtimeMs": 1700000010000
+      },
+      "mtimeForged": false,
+      "mtimeDirection": null
+    }
+  ]
+}

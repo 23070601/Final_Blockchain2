@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "baseline-chunk.schema.json",
+  "title": "BaselineChunk (key: bchunk~{dirId}~{version}~{chunkNo})",
+  "type": "object",
+  "required": ["docType", "dirId", "version", "chunkNo", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "docType": { "const": "baselineChunk" },
+    "dirId": { "$ref": "common.schema.json#/definitions/dirId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "chunkNo": { "type": "integer", "minimum": 0 },
+    "entries": { "type": "array", "maxItems": 1000, "items": { "$ref": "common.schema.json#/definitions/fileEntry" } }
+  }
+}

@@ -1,0 +1,546 @@
+openapi: 3.0.3
+info:
+  title: Docs Integrity Monitor API
+  version: 0.1.0
+  description: |
+    Backend Express cho hệ thống giám sát toàn vẹn hồ sơ chống giả mạo (Hyperledger Fabric).
+    Xác thực JWT; phân quyền RBAC theo role (ADMIN | AUDITOR). Mọi thao tác ghi nghiệp vụ được ký bằng
+    định danh Fabric tương ứng với role và chaincode kiểm tra lại quyền (backend KHÔNG phải tuyến phòng thủ cuối).
+    Mã băm: sha256 hex thường 64 ký tự. Thời gian: ISO-8601 UTC.
+servers:
+  - url: http://localhost:5000/api
+tags:
+  - { name: Auth }
+  - { name: Users }
+  - { name: Directories }
+  - { name: Baselines }
+  - { name: Scans }
+  - { name: Incidents }
+  - { name: Ledger }
+  - { name: Reports }
+  - { name: Realtime }
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      security: []
+      summary: Đăng nhập, nhận JWT
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/LoginRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LoginResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      operationId: getMe
+      summary: Thông tin người dùng hiện tại
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /users:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: Danh sách người dùng (ADMIN)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/User' } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Users]
+      operationId: createUser
+      summary: Tạo người dùng (ADMIN)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/CreateUserRequest' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /users/{userId}:
+    patch:
+      tags: [Users]
+      operationId: updateUser
+      summary: Khóa/mở khóa, đổi role (ADMIN)
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, properties: { role: { $ref: '#/components/schemas/Role' }, active: { type: boolean } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /directories:
+    get:
+      tags: [Directories]
+      operationId: listDirectories
+      summary: Danh sách thư mục giám sát (ADMIN, AUDITOR)
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Directory' } } } } }
+    post:
+      tags: [Directories]
+      operationId: createDirectory
+      summary: Thêm thư mục giám sát (ADMIN)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DirectoryInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Directory' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /directories/{dirId}:
+    parameters: [{ $ref: '#/components/parameters/DirId' }]
+    get:
+      tags: [Directories]
+      operationId: getDirectory
+      summary: Chi tiết thư mục
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Directory' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Directories]
+      operationId: updateDirectory
+      summary: Sửa lịch quét / bật tắt / loại trừ (ADMIN)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DirectoryPatch' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Directory' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /directories/{dirId}/baselines:
+    parameters: [{ $ref: '#/components/parameters/DirId' }]
+    get:
+      tags: [Baselines]
+      operationId: listBaselines
+      summary: Lịch sử baseline của thư mục
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Baseline' } } } } }
+    post:
+      tags: [Baselines]
+      operationId: proposeBaseline
+      summary: Đề xuất baseline mới (ADMIN) - Daemon quét thư mục, ghi chunk lên sổ cái, trạng thái PROPOSED
+      description: Tác vụ dài, trả 202. Theo dõi tiến độ qua SSE hoặc GET baseline.
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { note: { type: string, maxLength: 1000 } } } } }
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/Baseline' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /directories/{dirId}/baselines/{version}:
+    parameters: [{ $ref: '#/components/parameters/DirId' }, { $ref: '#/components/parameters/Version' }]
+    get:
+      tags: [Baselines]
+      operationId: getBaseline
+      summary: Chi tiết baseline (kèm danh sách tệp phân trang)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 200 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BaselineDetail' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /directories/{dirId}/baselines/{version}/approve:
+    post:
+      tags: [Baselines]
+      operationId: approveBaseline
+      summary: Phê duyệt baseline (AUDITOR). Chaincode từ chối nếu người duyệt cùng Org với người đề xuất.
+      parameters: [{ $ref: '#/components/parameters/DirId' }, { $ref: '#/components/parameters/Version' }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/DecisionNote' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Baseline' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /directories/{dirId}/baselines/{version}/reject:
+    post:
+      tags: [Baselines]
+      operationId: rejectBaseline
+      summary: Từ chối baseline (AUDITOR), bắt buộc ghi lý do
+      parameters: [{ $ref: '#/components/parameters/DirId' }, { $ref: '#/components/parameters/Version' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, minLength: 1, maxLength: 1000 } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Baseline' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /directories/{dirId}/scans:
+    parameters: [{ $ref: '#/components/parameters/DirId' }]
+    get:
+      tags: [Scans]
+      operationId: listScans
+      summary: Lịch sử kết quả quét của thư mục
+      parameters:
+        - { name: verdict, in: query, schema: { type: string, enum: [CLEAN, TAMPERED] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ScanResult' } } } } }
+    post:
+      tags: [Scans]
+      operationId: runScan
+      summary: Kích hoạt quét thủ công (ADMIN)
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { type: object, properties: { scanId: { type: string } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Chưa có baseline APPROVED, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  /scans/{scanId}:
+    get:
+      tags: [Scans]
+      operationId: getScan
+      summary: Chi tiết một lần quét (kèm findings phân trang)
+      parameters:
+        - { $ref: '#/components/parameters/ScanId' }
+        - { name: type, in: query, schema: { type: string, enum: [MODIFIED, TIMESTOMPED, ADDED, DELETED] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ScanDetail' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /scans/{scanId}/diff:
+    get:
+      tags: [Scans]
+      operationId: getScanDiffTree
+      summary: Cây thư mục tô màu cho Diff Viewer (UNCHANGED/MODIFIED/TIMESTOMPED/ADDED/DELETED)
+      parameters: [{ $ref: '#/components/parameters/ScanId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/DiffNode' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /incidents:
+    get:
+      tags: [Incidents]
+      operationId: listIncidents
+      summary: Danh sách sự cố
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [OPEN, ACKNOWLEDGED, RESOLVED, CLOSED] } }
+        - { name: dirId, in: query, schema: { type: string } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Incident' } } } } }
+  /incidents/{incidentId}:
+    get:
+      tags: [Incidents]
+      operationId: getIncident
+      summary: Chi tiết sự cố
+      parameters: [{ $ref: '#/components/parameters/IncidentId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Incident' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /incidents/{incidentId}/acknowledge:
+    post:
+      tags: [Incidents]
+      operationId: acknowledgeIncident
+      summary: Tiếp nhận sự cố OPEN -> ACKNOWLEDGED (ADMIN)
+      parameters: [{ $ref: '#/components/parameters/IncidentId' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Incident' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /incidents/{incidentId}/resolve:
+    post:
+      tags: [Incidents]
+      operationId: resolveIncident
+      summary: Xử lý xong ACKNOWLEDGED -> RESOLVED (ADMIN), bắt buộc ghi nhận xử lý
+      parameters: [{ $ref: '#/components/parameters/IncidentId' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: string, minLength: 1, maxLength: 2000 } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Incident' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /incidents/{incidentId}/close:
+    post:
+      tags: [Incidents]
+      operationId: closeIncident
+      summary: Kiểm toán đóng sự cố RESOLVED -> CLOSED (AUDITOR)
+      parameters: [{ $ref: '#/components/parameters/IncidentId' }]
+      requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/DecisionNote' } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Incident' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /ledger/blocks:
+    get:
+      tags: [Ledger]
+      operationId: listBlocks
+      summary: Explorer - các khối gần nhất của docschannel
+      parameters: [{ name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/BlockSummary' } } } } }
+  /ledger/transactions/{txId}:
+    get:
+      tags: [Ledger]
+      operationId: getTransaction
+      summary: Chi tiết giao dịch trên sổ cái (khối, mã xác nhận, chữ ký các Org)
+      parameters: [{ name: txId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerTx' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /ledger/history/{key}:
+    get:
+      tags: [Ledger]
+      operationId: getKeyHistory
+      summary: Lịch sử mọi phiên bản của một khóa (getHistoryForKey)
+      parameters: [{ name: key, in: path, required: true, schema: { type: string }, description: 'Ví dụ base~DIR-0001~1 (URL-encode)' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/LedgerTx' } } } } }
+  /attestations/{dirId}:
+    get:
+      tags: [Ledger]
+      operationId: getAttestation
+      summary: Tra cứu chứng thực - so ftHash hiện tại với baseline APPROVED trên sổ cái
+      parameters:
+        - { $ref: '#/components/parameters/DirId' }
+        - { name: ftHash, in: query, schema: { type: string, pattern: '^[a-f0-9]{64}$' }, description: 'Bỏ trống = dùng kết quả quét mới nhất' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Attestation' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /reports/scans/{scanId}:
+    get:
+      tags: [Reports]
+      operationId: exportScanReport
+      summary: Xuất báo cáo kiểm toán một lần quét (ADMIN, AUDITOR)
+      parameters:
+        - { $ref: '#/components/parameters/ScanId' }
+        - { name: format, in: query, required: true, schema: { type: string, enum: [pdf, csv] } }
+      responses:
+        '200':
+          description: Tệp báo cáo
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            text/csv: { schema: { type: string } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /events:
+    get:
+      tags: [Realtime]
+      operationId: subscribeEvents
+      summary: Server-Sent Events - cảnh báo thời gian thực
+      description: |
+        Content-Type text/event-stream. Trình duyệt không gửi được header Authorization cho EventSource
+        nên dùng ?token=<JWT> (token ngắn hạn). Các event: baseline.proposed, baseline.approved, baseline.rejected,
+        scan.completed, incident.opened, incident.updated, heartbeat (15s).
+      security: []
+      parameters: [{ name: token, in: query, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Luồng sự kiện, content: { text/event-stream: { schema: { type: string } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /health:
+    get:
+      tags: [Realtime]
+      operationId: getHealth
+      summary: Kiểm tra sức khỏe dịch vụ (Fabric gateway, PostgreSQL, Daemon)
+      security: []
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Health' } } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    DirId: { name: dirId, in: path, required: true, schema: { type: string, pattern: '^DIR-[0-9]{4}$' } }
+    Version: { name: version, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    ScanId: { name: scanId, in: path, required: true, schema: { type: string, pattern: '^SCAN-DIR-[0-9]{4}-[0-9]{14}$' } }
+    IncidentId: { name: incidentId, in: path, required: true, schema: { type: string, pattern: '^INC-SCAN-DIR-[0-9]{4}-[0-9]{14}$' } }
+    UserId: { name: userId, in: path, required: true, schema: { type: integer } }
+  responses:
+    BadRequest: { description: Dữ liệu không hợp lệ, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: Thiếu hoặc sai JWT, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Không đủ quyền (RBAC backend hoặc chaincode từ chối), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Không tìm thấy, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Sai trạng thái nghiệp vụ (vd duyệt baseline không ở PROPOSED), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: CHAINCODE_REJECTED }
+        message: { type: string }
+        details: { type: object }
+    Role: { type: string, enum: [ADMIN, AUDITOR] }
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties: { username: { type: string }, password: { type: string, format: password } }
+    LoginResponse:
+      type: object
+      properties: { token: { type: string }, expiresIn: { type: integer, example: 3600 }, user: { $ref: '#/components/schemas/User' } }
+    User:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        fullName: { type: string }
+        role: { $ref: '#/components/schemas/Role' }
+        active: { type: boolean }
+    CreateUserRequest:
+      type: object
+      required: [username, password, role]
+      properties: { username: { type: string }, password: { type: string, minLength: 8 }, fullName: { type: string }, role: { $ref: '#/components/schemas/Role' } }
+    DecisionNote:
+      type: object
+      properties: { note: { type: string, maxLength: 1000 } }
+    Actor:
+      type: object
+      properties:
+        mspId: { type: string, enum: [Org1MSP, Org2MSP] }
+        enrollmentId: { type: string }
+        role: { type: string, enum: [admin, auditor, scanner] }
+    DirectoryInput:
+      type: object
+      required: [name, path, scanCron]
+      properties:
+        name: { type: string }
+        path: { type: string }
+        scanCron: { type: string, example: '*/5 * * * *' }
+        excludePatterns: { type: array, items: { type: string } }
+        enabled: { type: boolean, default: true }
+    DirectoryPatch:
+      type: object
+      properties:
+        name: { type: string }
+        scanCron: { type: string }
+        excludePatterns: { type: array, items: { type: string } }
+        enabled: { type: boolean }
+    Directory:
+      description: Tương ứng schema on-chain directory.schema.json
+      allOf:
+        - { $ref: '#/components/schemas/DirectoryInput' }
+        - type: object
+          properties:
+            dirId: { type: string, example: DIR-0001 }
+            activeBaselineVersion: { type: integer, nullable: true }
+            latestBaselineVersion: { type: integer }
+            createdBy: { $ref: '#/components/schemas/Actor' }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    Baseline:
+      description: Tương ứng baseline.schema.json (header)
+      type: object
+      properties:
+        dirId: { type: string }
+        version: { type: integer }
+        status: { type: string, enum: [DRAFT, PROPOSED, APPROVED, REJECTED, SUPERSEDED] }
+        ftHash: { type: string }
+        mtHash: { type: string }
+        fileCount: { type: integer }
+        totalBytes: { type: integer }
+        chunkCount: { type: integer }
+        proposedBy: { $ref: '#/components/schemas/Actor' }
+        proposedAt: { type: string, format: date-time }
+        decidedBy: { allOf: [{ $ref: '#/components/schemas/Actor' }], nullable: true }
+        decidedAt: { type: string, format: date-time, nullable: true }
+        decisionNote: { type: string, nullable: true }
+        txId: { type: string, description: 'Mã giao dịch Fabric gần nhất ghi baseline này' }
+    FileEntry:
+      type: object
+      properties: { path: { type: string }, sha256: { type: string }, size: { type: integer }, mtimeMs: { type: integer }, mth: { type: string } }
+    BaselineDetail:
+      allOf:
+        - { $ref: '#/components/schemas/Baseline' }
+        - type: object
+          properties:
+            page: { type: integer }
+            pageSize: { type: integer }
+            entries: { type: array, items: { $ref: '#/components/schemas/FileEntry' } }
+    ScanSummary:
+      type: object
+      properties: { unchanged: { type: integer }, modified: { type: integer }, timestomped: { type: integer }, added: { type: integer }, deleted: { type: integer } }
+    ScanResult:
+      description: Tương ứng scan-result.schema.json
+      type: object
+      properties:
+        scanId: { type: string }
+        dirId: { type: string }
+        baselineVersion: { type: integer }
+        startedAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time }
+        durationMs: { type: integer }
+        filesScanned: { type: integer }
+        ftHash: { type: string }
+        mtHash: { type: string }
+        verdict: { type: string, enum: [CLEAN, TAMPERED] }
+        summary: { $ref: '#/components/schemas/ScanSummary' }
+        incidentId: { type: string, nullable: true }
+        txId: { type: string }
+    FileRef:
+      type: object
+      nullable: true
+      properties: { sha256: { type: string }, mtimeMs: { type: integer } }
+    Finding:
+      type: object
+      properties:
+        path: { type: string }
+        type: { type: string, enum: [MODIFIED, TIMESTOMPED, ADDED, DELETED] }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        expected: { $ref: '#/components/schemas/FileRef' }
+        actual: { $ref: '#/components/schemas/FileRef' }
+        mtimeForged: { type: boolean }
+        mtimeDirection: { type: string, enum: [BACKWARD, FORWARD], nullable: true }
+    ScanDetail:
+      allOf:
+        - { $ref: '#/components/schemas/ScanResult' }
+        - type: object
+          properties:
+            page: { type: integer }
+            findings: { type: array, items: { $ref: '#/components/schemas/Finding' } }
+    DiffNode:
+      description: Nút cây thư mục cho Diff Viewer; đệ quy
+      type: object
+      properties:
+        name: { type: string }
+        kind: { type: string, enum: [dir, file] }
+        state: { type: string, enum: [UNCHANGED, MODIFIED, TIMESTOMPED, ADDED, DELETED], description: 'Nút thư mục lấy trạng thái nặng nhất của con' }
+        children: { type: array, items: { $ref: '#/components/schemas/DiffNode' } }
+    Incident:
+      description: Tương ứng incident.schema.json
+      type: object
+      properties:
+        incidentId: { type: string }
+        scanId: { type: string }
+        dirId: { type: string }
+        severity: { type: string, enum: [LOW, MEDIUM, HIGH, CRITICAL] }
+        status: { type: string, enum: [OPEN, ACKNOWLEDGED, RESOLVED, CLOSED] }
+        findingCount: { type: integer }
+        openedAt: { type: string, format: date-time }
+        ackBy: { allOf: [{ $ref: '#/components/schemas/Actor' }], nullable: true }
+        ackAt: { type: string, format: date-time, nullable: true }
+        resolvedBy: { allOf: [{ $ref: '#/components/schemas/Actor' }], nullable: true }
+        resolvedAt: { type: string, format: date-time, nullable: true }
+        resolutionNote: { type: string, nullable: true }
+        closedBy: { allOf: [{ $ref: '#/components/schemas/Actor' }], nullable: true }
+        closedAt: { type: string, format: date-time, nullable: true }
+        closeNote: { type: string, nullable: true }
+    BlockSummary:
+      type: object
+      properties: { number: { type: integer }, dataHash: { type: string }, previousHash: { type: string }, txCount: { type: integer }, timestamp: { type: string, format: date-time } }
+    LedgerTx:
+      type: object
+      properties:
+        txId: { type: string }
+        blockNumber: { type: integer }
+        timestamp: { type: string, format: date-time }
+        validationCode: { type: string, example: VALID }
+        function: { type: string, example: approveBaseline }
+        creatorMsp: { type: string }
+        endorsers: { type: array, items: { type: string }, example: [Org1MSP, Org2MSP] }
+        isDelete: { type: boolean }
+        value: { type: object }
+    Attestation:
+      type: object
+      properties:
+        dirId: { type: string }
+        verified: { type: boolean, description: 'true khi ftHash khớp baseline APPROVED trên sổ cái' }
+        ftHash: { type: string }
+        baselineVersion: { type: integer }
+        approvedBy: { $ref: '#/components/schemas/Actor' }
+        approvedAt: { type: string, format: date-time }
+        approvalTxId: { type: string }
+        blockNumber: { type: integer }
+    Health:
+      type: object
+      properties:
+        status: { type: string, enum: [UP, DEGRADED, DOWN] }
+        fabric: { type: string }
+        postgres: { type: string }
+        daemon: { type: string }
+        lastBlock: { type: integer }

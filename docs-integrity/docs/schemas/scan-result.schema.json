@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scan-result.schema.json",
+  "title": "ScanResult header (key: scan~{dirId}~{scanId}); chi tiết sai lệch ở scanFindings",
+  "type": "object",
+  "required": ["docType", "scanId", "dirId", "baselineVersion", "startedAt", "finishedAt", "durationMs", "filesScanned", "ftHash", "mtHash", "verdict", "summary", "findingsChunkCount", "scannerId", "incidentId"],
+  "additionalProperties": false,
+  "properties": {
+    "docType": { "const": "scanResult" },
+    "scanId": { "$ref": "common.schema.json#/definitions/scanId" },
+    "dirId": { "$ref": "common.schema.json#/definitions/dirId" },
+    "baselineVersion": { "type": "integer", "minimum": 1 },
+    "startedAt": { "$ref": "common.schema.json#/definitions/timestamp" },
+    "finishedAt": { "$ref": "common.schema.json#/definitions/timestamp" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "filesScanned": { "type": "integer", "minimum": 0 },
+    "ftHash": { "$ref": "common.schema.json#/definitions/sha256" },
+    "mtHash": { "$ref": "common.schema.json#/definitions/sha256" },
+    "verdict": { "type": "string", "enum": ["CLEAN", "TAMPERED"], "description": "CLEAN khi ftHash và mtHash trùng baseline đã duyệt" },
+    "summary": {
+      "type": "object",
+      "required": ["unchanged", "modified", "timestomped", "added", "deleted"],
+      "additionalProperties": false,
+      "properties": {
+        "unchanged": { "type": "integer", "minimum": 0 }, "modified": { "type": "integer", "minimum": 0 },
+        "timestomped": { "type": "integer", "minimum": 0 }, "added": { "type": "integer", "minimum": 0 }, "deleted": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findingsChunkCount": { "type": "integer", "minimum": 0 },
+    "scannerId": { "type": "string" },
+    "incidentId": { "oneOf": [{ "type": "null" }, { "$ref": "common.schema.json#/definitions/incidentId" }] }
+  }
+}

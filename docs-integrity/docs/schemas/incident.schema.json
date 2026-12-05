@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "incident.schema.json",
+  "title": "Incident (key: inc~{incidentId}). Vòng đời: OPEN -> ACKNOWLEDGED (Admin) -> RESOLVED (Admin) -> CLOSED (Auditor)",
+  "type": "object",
+  "required": ["docType", "incidentId", "scanId", "dirId", "severity", "status", "findingCount", "openedAt", "ackBy", "ackAt", "resolvedBy", "resolvedAt", "resolutionNote", "closedBy", "closedAt", "closeNote"],
+  "additionalProperties": false,
+  "definitions": {
+    "actorOrNull": { "oneOf": [{ "type": "null" }, { "$ref": "common.schema.json#/definitions/actor" }] },
+    "tsOrNull": { "oneOf": [{ "type": "null" }, { "$ref": "common.schema.json#/definitions/timestamp" }] }
+  },
+  "properties": {
+    "docType": { "const": "incident" },
+    "incidentId": { "$ref": "common.schema.json#/definitions/incidentId" },
+    "scanId": { "$ref": "common.schema.json#/definitions/scanId" },
+    "dirId": { "$ref": "common.schema.json#/definitions/dirId" },
+    "severity": { "$ref": "common.schema.json#/definitions/severity" },
+    "status": { "type": "string", "enum": ["OPEN", "ACKNOWLEDGED", "RESOLVED", "CLOSED"] },
+    "findingCount": { "type": "integer", "minimum": 1 },
+    "openedAt": { "$ref": "common.schema.json#/definitions/timestamp" },
+    "ackBy": { "$ref": "#/definitions/actorOrNull" }, "ackAt": { "$ref": "#/definitions/tsOrNull" },
+    "resolvedBy": { "$ref": "#/definitions/actorOrNull" }, "resolvedAt": { "$ref": "#/definitions/tsOrNull" },
+    "resolutionNote": { "type": ["string", "null"], "maxLength": 2000 },
+    "closedBy": { "$ref": "#/definitions/actorOrNull" }, "closedAt": { "$ref": "#/definitions/tsOrNull" },
+    "closeNote": { "type": ["string", "null"], "maxLength": 2000 }
+  }
+}

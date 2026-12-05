@@ -1,0 +1,36 @@
+{
+  "docType": "baselineChunk",
+  "dirId": "DIR-0001",
+  "version": 1,
+  "chunkNo": 0,
+  "entries": [
+    {
+      "path": "invoices/INV-001.txt",
+      "sha256": "18b60b947dc0953c3faf6ce01f7373b870bf42fbc099d730b71d3ff66d7c9ac6",
+      "size": 22,
+      "mtimeMs": 1700000000000,
+      "mth": "4f000442da8fa7178b23947e5a706574c3ea487998ac54457781b1b014bc4b73"
+    },
+    {
+      "path": "ledger/2026-q1.csv",
+      "sha256": "cf1d85699d2affcbd563b78fdc7a40668881fc17011d375aac8b9ecae1d43771",
+      "size": 22,
+      "mtimeMs": 1700000000000,
+      "mth": "ac50fe3f205730133ac833d97e2de870e63f985a524d4a9c64db0a1d0b18d438"
+    },
+    {
+      "path": "ledger/2026-q2.csv",
+      "sha256": "04edb48a89588606df5ecef850e9db1cbaa599471e358ca8c4d1bc0ba1ecae3b",
+      "size": 15,
+      "mtimeMs": 1700000000000,
+      "mth": "63209032c62ad2ecf95f9977a46048f0b7689a3efc178820a623473bb893c098"
+    },
+    {
+      "path": "readme.txt",
+      "sha256": "e4d8ca15683d0a30e8a0a2c5a7977bdaf9529cf7639b9273947b52290dcb1799",
+      "size": 18,
+      "mtimeMs": 1700000000000,
+      "mth": "964c1126a74b6a812f00f52d78267e5b9f67dbe6edb3e6c7710e7923df879e95"
+    }
+  ]
+}

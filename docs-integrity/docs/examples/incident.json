@@ -1,0 +1,18 @@
+{
+  "docType": "incident",
+  "incidentId": "INC-SCAN-DIR-0001-20261205011500",
+  "scanId": "SCAN-DIR-0001-20261205011500",
+  "dirId": "DIR-0001",
+  "severity": "CRITICAL",
+  "status": "OPEN",
+  "findingCount": 3,
+  "openedAt": "2026-12-05T01:15:01.500Z",
+  "ackBy": null,
+  "ackAt": null,
+  "resolvedBy": null,
+  "resolvedAt": null,
+  "resolutionNote": null,
+  "closedBy": null,
+  "closedAt": null,
+  "closeNote": null
+}

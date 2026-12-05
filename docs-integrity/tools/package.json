@@ -1,0 +1,11 @@
+{
+  "name": "docs-integrity-tools",
+  "private": true,
+  "description": "Công cụ kiểm tra đặc tả dữ liệu & băm (W1.1)",
+  "scripts": {
+    "test:hash": "node hash-selftest.js",
+    "make:examples": "node make-examples.js",
+    "validate": "node validate-schemas.js"
+  },
+  "devDependencies": { "ajv": "^6.12.6", "js-yaml": "^4.1.0" }
+}

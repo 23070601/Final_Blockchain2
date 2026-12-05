@@ -1,0 +1,21 @@
+{
+  "docType": "directory",
+  "dirId": "DIR-0001",
+  "name": "Hồ sơ kế toán 2026",
+  "path": "/data/accounting",
+  "scanCron": "*/5 * * * *",
+  "enabled": true,
+  "excludePatterns": [
+    "*.tmp",
+    "~$*"
+  ],
+  "activeBaselineVersion": 1,
+  "latestBaselineVersion": 1,
+  "createdBy": {
+    "mspId": "Org1MSP",
+    "enrollmentId": "admin-hang",
+    "role": "admin"
+  },
+  "createdAt": "2026-12-05T01:00:00.000Z",
+  "updatedAt": "2026-12-05T01:10:00.000Z"
+}

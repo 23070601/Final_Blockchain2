@@ -1,0 +1,25 @@
+{
+  "docType": "baseline",
+  "dirId": "DIR-0001",
+  "version": 1,
+  "status": "APPROVED",
+  "ftHash": "5d69157af15ee9c20c473892c95d0fee41915c71f363ca0113c2ed43c5d44d0b",
+  "mtHash": "7f137e3040df9cdf32d76f709367fa08d42a8e7d4cb476fc3687c983a20f117e",
+  "fileCount": 4,
+  "totalBytes": 77,
+  "chunkSize": 200,
+  "chunkCount": 1,
+  "proposedBy": {
+    "mspId": "Org1MSP",
+    "enrollmentId": "admin-hang",
+    "role": "admin"
+  },
+  "proposedAt": "2026-12-05T01:05:00.000Z",
+  "decidedBy": {
+    "mspId": "Org2MSP",
+    "enrollmentId": "auditor-lan",
+    "role": "auditor"
+  },
+  "decidedAt": "2026-12-05T01:10:00.000Z",
+  "decisionNote": "Đã đối chiếu thư mục với bản gốc giấy"
+}

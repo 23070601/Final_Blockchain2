@@ -1,0 +1,23 @@
+{
+  "docType": "scanResult",
+  "scanId": "SCAN-DIR-0001-20261205011500",
+  "dirId": "DIR-0001",
+  "baselineVersion": 1,
+  "startedAt": "2026-12-05T01:15:00.000Z",
+  "finishedAt": "2026-12-05T01:15:01.200Z",
+  "durationMs": 1200,
+  "filesScanned": 4,
+  "ftHash": "196d9e9c2d615cbc9e9f70b41616ee89f81537e684e4c3d6aca70444d41c342e",
+  "mtHash": "25d9b77d7e613690a5d14de1d73c6fbf8befedb7bfd72270c86ad0e15c8f9b6d",
+  "verdict": "TAMPERED",
+  "summary": {
+    "unchanged": 2,
+    "modified": 1,
+    "timestomped": 0,
+    "added": 1,
+    "deleted": 1
+  },
+  "findingsChunkCount": 1,
+  "scannerId": "scanner",
+  "incidentId": "INC-SCAN-DIR-0001-20261205011500"
+}

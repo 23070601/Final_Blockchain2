@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "baseline.schema.json",
+  "title": "Baseline header (World State key: base~{dirId}~{version}); danh sách tệp nằm ở baselineChunk",
+  "type": "object",
+  "required": ["docType", "dirId", "version", "status", "ftHash", "mtHash", "fileCount", "totalBytes", "chunkSize", "chunkCount", "proposedBy", "proposedAt", "decidedBy", "decidedAt", "decisionNote"],
+  "additionalProperties": false,
+  "properties": {
+    "docType": { "const": "baseline" },
+    "dirId": { "$ref": "common.schema.json#/definitions/dirId" },
+    "version": { "type": "integer", "minimum": 1 },
+    "status": { "type": "string", "enum": ["DRAFT", "PROPOSED", "APPROVED", "REJECTED", "SUPERSEDED"] },
+    "ftHash": { "$ref": "common.schema.json#/definitions/sha256" },
+    "mtHash": { "$ref": "common.schema.json#/definitions/sha256" },
+    "fileCount": { "type": "integer", "minimum": 0 },
+    "totalBytes": { "type": "integer", "minimum": 0 },
+    "chunkSize": { "type": "integer", "minimum": 1, "maximum": 1000 },
+    "chunkCount": { "type": "integer", "minimum": 0 },
+    "proposedBy": { "$ref": "common.schema.json#/definitions/actor" },
+    "proposedAt": { "$ref": "common.schema.json#/definitions/timestamp" },
+    "decidedBy": { "oneOf": [{ "type": "null" }, { "$ref": "common.schema.json#/definitions/actor" }] },
+    "decidedAt": { "oneOf": [{ "type": "null" }, { "$ref": "common.schema.json#/definitions/timestamp" }] },
+    "decisionNote": { "type": ["string", "null"], "maxLength": 1000 }
+  }
+}

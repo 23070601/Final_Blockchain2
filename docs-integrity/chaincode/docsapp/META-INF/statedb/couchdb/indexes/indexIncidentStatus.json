@@ -1,0 +1,7 @@
+{
+  "index": { "fields": ["docType", "status"] },
+  "ddoc": "indexIncidentStatusDoc",
+  "name": "indexIncidentStatus",
+  "type": "json"
+}
+

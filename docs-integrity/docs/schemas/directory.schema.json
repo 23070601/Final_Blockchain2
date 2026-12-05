@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "directory.schema.json",
+  "title": "MonitoredDirectory (World State key: dir~{dirId})",
+  "type": "object",
+  "required": ["docType", "dirId", "name", "path", "scanCron", "enabled", "excludePatterns", "activeBaselineVersion", "latestBaselineVersion", "createdBy", "createdAt", "updatedAt"],
+  "additionalProperties": false,
+  "properties": {
+    "docType": { "const": "directory" },
+    "dirId": { "$ref": "common.schema.json#/definitions/dirId" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "path": { "type": "string", "minLength": 1, "description": "Đường dẫn tuyệt đối trên máy chủ được gắn kết vào Daemon" },
+    "scanCron": { "type": "string", "pattern": "^(\\S+\\s+){4}\\S+$", "description": "Biểu thức node-cron 5 trường" },
+    "enabled": { "type": "boolean" },
+    "excludePatterns": { "type": "array", "items": { "type": "string" } },
+    "activeBaselineVersion": { "type": ["integer", "null"], "minimum": 1 },
+    "latestBaselineVersion": { "type": "integer", "minimum": 0 },
+    "createdBy": { "$ref": "common.schema.json#/definitions/actor" },
+    "createdAt": { "$ref": "common.schema.json#/definitions/timestamp" },
+    "updatedAt": { "$ref": "common.schema.json#/definitions/timestamp" }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "common.schema.json",
+  "title": "Kiểu dữ liệu dùng chung",
+  "definitions": {
+    "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time", "description": "ISO-8601 UTC. Trên chaincode lấy từ stub.getTxTimestamp(), KHÔNG dùng Date.now()" },
+    "relPath": { "type": "string", "minLength": 1, "maxLength": 1024, "description": "Đường dẫn tương đối, dấu /, NFC, không bắt đầu bằng ./ hoặc /" },
+    "dirId": { "type": "string", "pattern": "^DIR-[0-9]{4}$" },
+    "scanId": { "type": "string", "pattern": "^SCAN-DIR-[0-9]{4}-[0-9]{14}$" },
+    "incidentId": { "type": "string", "pattern": "^INC-SCAN-DIR-[0-9]{4}-[0-9]{14}$" },
+    "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+    "actor": {
+      "type": "object",
+      "required": ["mspId", "enrollmentId", "role"],
+      "additionalProperties": false,
+      "properties": {
+        "mspId": { "type": "string", "enum": ["Org1MSP", "Org2MSP"] },
+        "enrollmentId": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "enum": ["admin", "auditor", "scanner"] }
+      }
+    },
+    "fileEntry": {
+      "type": "object",
+      "required": ["path", "sha256", "size", "mtimeMs", "mth"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/definitions/relPath" },
+        "sha256": { "$ref": "#/definitions/sha256" },
+        "size": { "type": "integer", "minimum": 0 },
+        "mtimeMs": { "type": "integer", "minimum": 0 },
+        "mth": { "$ref": "#/definitions/sha256" }
+      }
+    },
+    "fileRef": {
+      "type": ["object", "null"],
+      "required": ["sha256", "mtimeMs"],
+      "additionalProperties": false,
+      "properties": { "sha256": { "$ref": "#/definitions/sha256" }, "mtimeMs": { "type": "integer", "minimum": 0 } }
+    },
+    "finding": {
+      "type": "object",
+      "required": ["path", "type", "severity", "expected", "actual", "mtimeForged", "mtimeDirection"],
+      "additionalProperties": false,
+      "properties": {
+        "path": { "$ref": "#/definitions/relPath" },
+        "type": { "type": "string", "enum": ["MODIFIED", "TIMESTOMPED", "ADDED", "DELETED"], "description": "UNCHANGED không lưu, chỉ đếm trong summary" },
+        "severity": { "$ref": "#/definitions/severity" },
+        "expected": { "$ref": "#/definitions/fileRef" },
+        "actual": { "$ref": "#/definitions/fileRef" },
+        "mtimeForged": { "type": "boolean", "description": "true nếu nội dung đổi nhưng mtime giữ nguyên" },
+        "mtimeDirection": { "type": ["string", "null"], "enum": ["BACKWARD", "FORWARD", null] }
+      }
+    }
+  }
+}
