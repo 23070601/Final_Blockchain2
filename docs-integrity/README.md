@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | W1.1 | Mạng Fabric 2 Org + CA + CouchDB + channel `docschannel`; chốt JSON và OpenAPI | **Đạt** (đã kiểm chứng trên Docker; log trong `evidence/verify-network-*.log`) |
 | 2 | W2.1 | Fabric CA identities + Chaincode DocsApp | **Đạt** (`docsapp` v1.1 seq 2 deploy trên `docschannel`; log `evidence/verify-w21-*.log`) |
-| 3 | W3.1 | Daemon Crypto Worker (Node.js) | Chưa làm |
+| 3 | W3.1 | Daemon Crypto Worker (Node.js) | **Đạt** (`daemon/`, 6/6 kiểm thử đơn vị & tích hợp; script E2E `network/08-verify-w31.sh`) |
 
 ## Ánh xạ tổ chức
 `Org1MSP` = Security Org (Admin, Scanner) và `Org2MSP` = Audit Org (Auditor). Dùng nguyên Org1/Org2 của
@@ -22,6 +22,7 @@ cd network
 ./05-enroll-identities.sh   # cấp ecert admin-hang, scanner, auditor-lan qua Fabric CA
 ./06-deploy-chaincode.sh    # deploy chaincode docsapp với AND('Org1MSP.peer','Org2MSP.peer')
 ./07-verify-w21.sh          # kiểm chứng toàn bộ luồng on-chain bằng 3 danh tính CA
+./08-verify-w31.sh          # kiểm chứng E2E Daemon W3.1 trên bộ dữ liệu 200 tệp W1.3
 ./99-network-down.sh        # dọn mạng
 ```
 Mặc định `FABRIC_SAMPLES=$HOME/fabric-samples` (đổi bằng biến môi trường cùng tên).

@@ -112,3 +112,26 @@ Cấp danh tính qua Fabric CA (`admin`, `auditor`, `scanner`); lập trình và
 
 ### Việc tiếp theo (Ngày 3, W3.1)
 Lập trình Daemon Crypto Worker (Node.js): quét đệ quy, băm stream SHA-256, tính cây FTH/MTH, thuật toán `diffTrees`, lịch `node-cron` và kết nối Fabric Gateway sử dụng định danh `scanner` trong `wallet/`.
+
+---
+## Nhật ký 3 - Ngày 3 (05/12) - W3.1 (Đọc W1.3 & Triển khai Daemon Crypto Worker)
+
+### Mục tiêu W3.1 (theo Task.xlsx & W1.3)
+Lập trình Daemon Crypto Worker (Node.js): quét đệ quy, băm stream SHA-256, tính cây Merkle FTH/MTH, thuật toán `diffTrees`, lịch `node-cron`, kết nối Fabric Gateway (`@hyperledger/fabric-gateway`), đồng thời đáp ứng các yêu cầu từ W1.3 (bộ dữ liệu 200 tài liệu kế toán, bỏ qua symlink, thư mục rỗng, đường dẫn Unicode NFC, xử lý lỗi đọc tệp và mất kết nối Fabric).
+
+### A. Chuẩn bị bộ dữ liệu W1.3 (`docs-integrity/tools/generate-w13-dataset.js`, `docs-integrity/datasets/baseline-200/`)
+**Đã làm:** Viết công cụ sinh đúng 200 tệp kế toán trong 40 set (`set-01`..`set-40`) từ đặc tả W1.3, kèm chế độ sinh filesystem fixtures (`--fx`: Unicode NFC, thư mục sâu, thư mục rỗng, symlink) và benchmark corpus (`--bench 2000/10000`).
+
+### B. Lập trình Daemon Crypto Worker (`docs-integrity/daemon/`)
+**Đã làm:**
+- `src/crypto-worker.js`: quét đệ quy bất đồng bộ với concurrency giới hạn, băm stream SHA-256 (64KB), chuẩn hóa đường dẫn Unicode NFC, hỗ trợ `excludePatterns`, bỏ qua symlink (`TC-26`), xử lý thư mục rỗng (`TC-25`), gom lỗi đọc (`readErrors`) để không báo nhầm `DELETED`/`CLEAN` (`TC-06`), tính `ftHash`/`mtHash` khớp `tools/hash-reference.js`, `diffTrees` 5 trạng thái và `buildDiffTree` cho Diff Viewer.
+- `src/fabric-client.js`: kết nối Fabric Gateway (`@hyperledger/fabric-gateway` + `@grpc/grpc-js`) bằng ví `wallet/org1/scanner` (dò thư mục qua `getDirectory` tuần tự `DIR-0001..` + lắng nghe chaincode event vì `listDirectories` chỉ mở cho `admin`/`auditor`), hỗ trợ ví `admin-hang` cho lệnh `capture-baseline`, chuẩn hóa mã lỗi chaincode và `FABRIC_UNAVAILABLE`.
+- `src/store.js`, `src/scanner-service.js`, `src/scheduler.js`, `src/http-server.js`, `src/index.js`: lưu cache baseline & hàng đợi `pendingSync` khi Fabric gián đoạn (`TC-15`), lập lịch `node-cron` động theo danh sách thư mục, HTTP API nội bộ (`/health`, `/status`, `/scans`, `/scans/:dirId/trigger`, `/baselines/:dirId/propose`, `/sync`) và CLI (`daemon`, `scan-once`, `capture-baseline`, `sync`).
+
+### Kiểm chứng
+- **Đã chạy thật (`daemon/npm test`):** **6/6** bộ test đạt 100%: khớp test vector FTH/MTH, quét và kiểm tra schema trên toàn bộ 200 tệp W1.3 (`TC-01..TC-05`, `TC-16..TC-20`), giả lập lỗi đọc `chmod 000` (`TC-06`), Unicode/thư mục sâu/rỗng/symlink (`TC-23..TC-26`), luồng `captureAndProposeBaseline -> approve -> CLEAN -> TAMPERED -> HTTP API`, và phục hồi offline `pendingSync` (`TC-15`).
+- **Đã chạy thật:** `tools/npm run test:hash` (11/11), `tools/npm run validate` (8/8), `chaincode/docsapp/npm test` (1/1), `bash -n network/08-verify-w31.sh`.
+- **Chưa chạy thật:** `network/08-verify-w31.sh` (E2E trên container Fabric thật) vì các container Docker hiện chưa khởi động trên máy.
+
+### Việc tiếp theo (Ngày 4, W4.1)
+Viết Backend Express API (JWT, RBAC, CRUD thư mục, Baseline, Sự cố, Email/Telegram, SSE, Block Listener, xuất PDF/CSV) tích hợp với Daemon và Chaincode.
