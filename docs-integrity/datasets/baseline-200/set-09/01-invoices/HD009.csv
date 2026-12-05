@@ -1,0 +1,2 @@
+invoice_id,issue_date,supplier,buyer,cost_center,purchase_order,receiving_ref,line_no,description,uom,quantity,unit_price_vnd,discount_vnd,net_vnd,vat_rate_pct,vat_vnd,gross_vnd,currency
+HD009,2026-09-04,Hoa Son Workplace Supplies,Meridian Record Services,Records Management,PO-009,GRN-009,1,Records management supply & service,lot,1,19649000,0,19649000,10,1964900,21613900,VND

@@ -1,0 +1,2 @@
+voucher_id,posting_date,payer,sales_invoice_ref,description,method,debit_account,credit_account,currency,amount_vnd
+PT023,2026-10-04,Orchid Harbor Trading,SI-202610-023,Collection of trade receivable,Cash,1111,131,VND,5851000

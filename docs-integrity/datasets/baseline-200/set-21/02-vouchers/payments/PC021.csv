@@ -1,0 +1,2 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC021,2026-10-10,Administration Cash Desk,ER-021,Local courier expense,Cash,642,1111,VND,205000

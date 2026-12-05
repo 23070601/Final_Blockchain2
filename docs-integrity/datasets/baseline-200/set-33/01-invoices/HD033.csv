@@ -1,0 +1,2 @@
+invoice_id,issue_date,supplier,buyer,cost_center,purchase_order,receiving_ref,line_no,description,uom,quantity,unit_price_vnd,discount_vnd,net_vnd,vat_rate_pct,vat_vnd,gross_vnd,currency
+HD033,2026-11-06,Bac Minh Print Services,Meridian Record Services,Records Management,PO-033,GRN-033,1,Records management supply & service,lot,1,7914000,0,7914000,10,791400,8705400,VND

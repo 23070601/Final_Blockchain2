@@ -1,0 +1,2 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC012,2026-09-14,Nam Thao Equipment Services,HD012,Supplier invoice settlement,Cash,331,1111,VND,24267100

@@ -1,0 +1,3 @@
+posting_date,document_id,description,debit_account,credit_account,receipts_vnd,payments_vnd,balance_vnd
+2026-09-06,OPENING,Balance brought forward,,,0,0,17989000
+2026-09-14,PC014,Supplier invoice settlement,331,1111,0,7064200,10924800

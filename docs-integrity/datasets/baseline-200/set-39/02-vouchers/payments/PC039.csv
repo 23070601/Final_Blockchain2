@@ -1,0 +1,3 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC039,2026-11-12,Hoa Son Workplace Supplies,HD039,Supplier invoice settlement,Cash,331,1111,VND,754600
+PC039,2026-11-12,Hoa Son Workplace Supplies,HD039B,Supplier invoice settlement,Cash,331,1111,VND,6611000

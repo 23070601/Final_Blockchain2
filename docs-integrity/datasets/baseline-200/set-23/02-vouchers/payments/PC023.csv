@@ -1,0 +1,3 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC023,2026-10-11,Bac Minh Print Services,HD023,Supplier invoice settlement,Cash,331,1111,VND,18349100
+PC023,2026-10-11,Bac Minh Print Services,HD023B,Supplier invoice settlement,Cash,331,1111,VND,1996500

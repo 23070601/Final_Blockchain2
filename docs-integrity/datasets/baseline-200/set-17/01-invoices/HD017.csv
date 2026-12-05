@@ -1,0 +1,2 @@
+invoice_id,issue_date,supplier,buyer,cost_center,purchase_order,receiving_ref,line_no,description,uom,quantity,unit_price_vnd,discount_vnd,net_vnd,vat_rate_pct,vat_vnd,gross_vnd,currency
+HD017,2026-10-13,Nam Thao Equipment Services,Meridian Record Services,Records Management,PO-017,GRN-017,1,Records management supply & service,lot,1,18206000,0,18206000,10,1820600,20026600,VND

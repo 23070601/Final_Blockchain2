@@ -1,0 +1,2 @@
+voucher_id,posting_date,payer,sales_invoice_ref,description,method,debit_account,credit_account,currency,amount_vnd
+PT020,2026-10-11,Mekong Meridian Trading,SI-202610-020,Partial collection of trade receivable,Cash,1111,131,VND,13224000

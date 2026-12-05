@@ -1,0 +1,2 @@
+voucher_id,posting_date,payer,sales_invoice_ref,description,method,debit_account,credit_account,currency,amount_vnd
+PT015,2026-10-05,Lotus Ridge Services,SI-202610-015,Collection of trade receivable,Cash,1111,131,VND,5129000

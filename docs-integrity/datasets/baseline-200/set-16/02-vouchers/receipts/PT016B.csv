@@ -1,0 +1,2 @@
+voucher_id,posting_date,payer,sales_invoice_ref,description,method,debit_account,credit_account,currency,amount_vnd
+PT016B,2026-10-10,Riverstone Equipment,SI-202610-016B,Partial collection of trade receivable,Cash,1111,131,VND,1321000

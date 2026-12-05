@@ -1,0 +1,2 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC037,2026-11-18,Administration Cash Desk,ER-037,Office access card replacement,Cash,642,1111,VND,153000

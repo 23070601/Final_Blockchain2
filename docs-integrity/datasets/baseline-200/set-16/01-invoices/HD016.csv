@@ -1,0 +1,2 @@
+invoice_id,issue_date,supplier,buyer,cost_center,purchase_order,receiving_ref,line_no,description,uom,quantity,unit_price_vnd,discount_vnd,net_vnd,vat_rate_pct,vat_vnd,gross_vnd,currency
+HD016,2026-10-06,Lam Giang Document Services,Meridian Record Services,Finance,PO-016,GRN-016,1,Records management supply & service,lot,1,12250000,0,12250000,10,1225000,13475000,VND

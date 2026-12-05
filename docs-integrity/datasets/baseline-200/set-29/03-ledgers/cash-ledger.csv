@@ -1,0 +1,4 @@
+posting_date,document_id,description,debit_account,credit_account,receipts_vnd,payments_vnd,balance_vnd
+2026-11-04,OPENING,Balance brought forward,,,0,0,8882000
+2026-11-05,PT029,Collection of trade receivable,1111,131,9464000,0,18346000
+2026-11-12,PC029,Document handling expense,642,1111,0,148000,18198000

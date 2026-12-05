@@ -1,0 +1,2 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC035,2026-11-14,An Khue Office Supply,HD035,Supplier invoice settlement,Cash,331,1111,VND,20416000

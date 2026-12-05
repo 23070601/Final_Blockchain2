@@ -1,0 +1,12 @@
+invoice_id,issue_date,supplier,buyer,cost_center,purchase_order,receiving_ref,line_no,description,uom,quantity,unit_price_vnd,discount_vnd,net_vnd,vat_rate_pct,vat_vnd,gross_vnd,currency
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,1,Barcode labels,roll,11,90000,0,990000,10,99000,1089000,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,2,Printer toner,piece,4,748000,0,2992000,10,299200,3291200,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,3,Document binding,volume,10,54000,0,540000,10,54000,594000,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,4,Indexed document scanning,batch,1,380000,0,380000,10,38000,418000,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,5,Local delivery,trip,13,117000,0,1521000,10,152100,1673100,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,6,Archive storage,month,3,595000,0,1785000,10,178500,1963500,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,7,A4 paper,ream,1,72000,3000,69000,10,6900,75900,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,8,Lever-arch file,piece,2,67000,0,134000,10,13400,147400,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,9,Document sleeves,pack,8,29000,0,232000,10,23200,255200,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,10,Archive carton,piece,11,43000,0,473000,10,47300,520300,VND
+HD002,2026-09-12,Nam Thao Equipment Services,Meridian Record Services,Administration,PO-002,GRN-002,11,Barcode labels,roll,12,90000,0,1080000,10,108000,1188000,VND

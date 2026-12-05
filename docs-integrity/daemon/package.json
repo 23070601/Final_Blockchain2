@@ -1,0 +1,23 @@
+{
+  "name": "docs-integrity-daemon",
+  "version": "1.0.0",
+  "description": "Daemon Crypto Worker (Node.js) cho hệ thống giám sát toàn vẹn hồ sơ chống giả mạo (W3.1)",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "scan-once": "node src/index.js scan-once",
+    "capture-baseline": "node src/index.js capture-baseline",
+    "sync": "node src/index.js sync",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@hyperledger/fabric-gateway": "^1.7.1",
+    "node-cron": "^3.0.3"
+  }
+}
+

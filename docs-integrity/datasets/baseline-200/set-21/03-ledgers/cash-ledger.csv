@@ -1,0 +1,4 @@
+posting_date,document_id,description,debit_account,credit_account,receipts_vnd,payments_vnd,balance_vnd
+2026-10-02,OPENING,Balance brought forward,,,0,0,13836000
+2026-10-03,PT021,Collection of trade receivable,1111,131,1633000,0,15469000
+2026-10-10,PC021,Local courier expense,642,1111,0,205000,15264000

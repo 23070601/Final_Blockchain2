@@ -1,0 +1,15 @@
+CASH COUNT AND RECONCILIATION — SET-31
+Entity: Meridian Record Services
+Cash account: 1111 | Cost center: Procurement
+Period: 2026-11-05 to 2026-11-19
+Count date: 2026-11-19
+Opening cash balance: VND 12555200
+Cash receipts: VND 1318000
+Cash payments: VND 13873200
+Closing book balance: VND 0
+Denominations counted: None
+Total cash counted: VND 0
+Reconciliation difference: VND 0
+Supporting cash vouchers: PT031, PC031
+Counted by: Cash Custodian
+Reviewed by: Finance Controller

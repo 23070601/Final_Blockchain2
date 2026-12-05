@@ -1,0 +1,4 @@
+posting_date,document_id,description,debit_account,credit_account,receipts_vnd,payments_vnd,balance_vnd
+2026-09-06,OPENING,Balance brought forward,,,0,0,16532100
+2026-09-07,PT012,Partial collection of trade receivable,1111,131,7735000,0,24267100
+2026-09-14,PC012,Supplier invoice settlement,331,1111,0,24267100,0

@@ -1,0 +1,2 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC029,2026-11-12,Administration Cash Desk,ER-029,Document handling expense,Cash,642,1111,VND,148000

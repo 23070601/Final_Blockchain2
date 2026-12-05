@@ -1,0 +1,2 @@
+voucher_id,posting_date,payee,supporting_reference,description,method,debit_account,credit_account,currency,amount_vnd
+PC011,2026-09-17,Lam Giang Document Services,HD011,Supplier invoice settlement,Cash,331,1111,VND,1705000

@@ -1,0 +1,2 @@
+invoice_id,issue_date,supplier,buyer,cost_center,purchase_order,receiving_ref,line_no,description,uom,quantity,unit_price_vnd,discount_vnd,net_vnd,vat_rate_pct,vat_vnd,gross_vnd,currency
+HD010,2026-09-07,An Khue Office Supply,Meridian Record Services,Administration,PO-010,GRN-010,1,Records management supply & service,lot,1,30379000,0,30379000,10,3037900,33416900,VND

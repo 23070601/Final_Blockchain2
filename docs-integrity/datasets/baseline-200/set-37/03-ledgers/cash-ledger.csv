@@ -1,0 +1,4 @@
+posting_date,document_id,description,debit_account,credit_account,receipts_vnd,payments_vnd,balance_vnd
+2026-11-10,OPENING,Balance brought forward,,,0,0,9560000
+2026-11-11,PT037,Collection of trade receivable,1111,131,8968000,0,18528000
+2026-11-18,PC037,Office access card replacement,642,1111,0,153000,18375000
