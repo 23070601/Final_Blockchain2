@@ -1,0 +1,103 @@
+# DocGuard Chain application stack. The Fabric network itself is started separately by network/03-network-up.sh
+# (fabric-samples/test-network); this stack joins its Docker network "fabric_test" to reach the peers.
+#
+#   1. cd network && ./03-network-up.sh && (deploy chaincode + identities, see README)
+#   2. cp .env.example .env   (set JWT_SECRET, POSTGRES_PASSWORD, FABRIC_ORGS_DIR)
+#   3. docker compose up -d --build
+#   4. open http://localhost:3000
+name: docguard
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: docguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: docguard
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docguard -d docguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [app]
+
+  daemon:
+    build: ./daemon
+    restart: unless-stopped
+    environment:
+      CHANNEL_NAME: docschannel
+      CHAINCODE_NAME: docsapp
+      PEER_ENDPOINT: peer0.org1.example.com:7051
+      PEER_HOST_ALIAS: peer0.org1.example.com
+      PEER_TLS_CERT_PATH: /fabric/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+      WALLET_DIR: /wallet
+      STATE_DIR: /state
+      HTTP_HOST: 0.0.0.0
+      HTTP_PORT: "4100"
+    volumes:
+      - ./wallet:/wallet:ro
+      - ${FABRIC_ORGS_DIR:?Set FABRIC_ORGS_DIR in .env}:/fabric/organizations:ro
+      - ${MONITORED_DIR:-./monitored-data}:/data:ro
+      - daemon-state:/state
+    networks: [app, fabric]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PORT: "5000"
+      CORS_ORIGINS: http://localhost:3000
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 characters)}
+      DB_DRIVER: pg
+      DATABASE_URL: postgres://docguard:${POSTGRES_PASSWORD}@postgres:5432/docguard
+      LEDGER_MODE: gateway
+      CHANNEL_NAME: docschannel
+      CHAINCODE_NAME: docsapp
+      WALLET_DIR: /wallet
+      PEER1_ENDPOINT: peer0.org1.example.com:7051
+      PEER1_HOST_ALIAS: peer0.org1.example.com
+      PEER1_TLS_CERT_PATH: /fabric/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt
+      PEER2_ENDPOINT: peer0.org2.example.com:9051
+      PEER2_HOST_ALIAS: peer0.org2.example.com
+      PEER2_TLS_CERT_PATH: /fabric/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt
+      DAEMON_URL: http://daemon:4100
+      ALLOWED_ROOTS: /data
+      SEED_ADMIN_USERNAME: ${SEED_ADMIN_USERNAME:-hang.nt}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@2026}
+      SEED_AUDITOR_USERNAME: ${SEED_AUDITOR_USERNAME:-lananh.pt}
+      SEED_AUDITOR_PASSWORD: ${SEED_AUDITOR_PASSWORD:-Auditor@2026}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-docguard@example.com}
+      NOTIFY_EMAIL_TO: ${NOTIFY_EMAIL_TO:-}
+    volumes:
+      - ./wallet:/wallet:ro
+      - ${FABRIC_ORGS_DIR}:/fabric/organizations:ro
+    networks: [app, fabric]
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "3000:80"
+    networks: [app]
+
+networks:
+  app: {}
+  fabric:
+    name: fabric_test
+    external: true
+
+volumes:
+  pgdata: {}
+  daemon-state: {}

@@ -1,0 +1,23 @@
+{
+  "name": "docs-integrity-backend",
+  "version": "1.0.0",
+  "description": "Backend API (W4.1): JWT, RBAC, thư mục, Baseline hai người, sự cố, SSE, Block Listener, báo cáo PDF/CSV",
+  "main": "src/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed-cli.js",
+    "dev:mock": "node dev/mock-stack.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@hyperledger/fabric-gateway": "^1.7.1",
+    "pg": "^8.13.1"
+  },
+  "optionalDependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}

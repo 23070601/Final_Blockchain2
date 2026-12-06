@@ -1,0 +1,5 @@
+/* Self-hosted fonts so the UI works without internet once `npm install` has run. */
+@import "material-symbols/outlined.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";

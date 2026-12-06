@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Design tokens exported from the Stitch design system (DocGuard Chain) */
+@theme {
+  --color-primary: #1F3A5F;
+  --color-on-primary: #FFFFFF;
+  --color-primary-hover: #143155;
+  --color-primary-container: #EBF1FF;
+  --color-sidebar: #132640;
+  --color-on-sidebar: #F8FAFC;
+  --color-on-sidebar-muted: #93ACD8;
+  --color-sidebar-active: #1F3A5F;
+  --color-accent: #0E9F9F;
+  --color-on-accent: #002020;
+  --color-accent-text: #006A6A;
+  --color-accent-container: #E6F7F7;
+  --color-background: #F5F7FA;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F9FAFB;
+  --color-on-surface: #1F2937;
+  --color-on-surface-muted: #6B7280;
+  --color-border: #E5E7EB;
+  --color-border-strong: #D1D5DB;
+  --color-state-unchanged: #6B7280;
+  --color-state-unchanged-bg: #F3F4F6;
+  --color-state-modified: #EA580C;
+  --color-state-modified-bg: #FFF7ED;
+  --color-state-modified-text: #9A3412;
+  --color-state-timestomped: #7C3AED;
+  --color-state-timestomped-bg: #F5F3FF;
+  --color-state-timestomped-text: #5B21B6;
+  --color-state-added: #2563EB;
+  --color-state-added-bg: #EFF6FF;
+  --color-state-added-text: #1E40AF;
+  --color-state-deleted: #DC2626;
+  --color-state-deleted-bg: #FEF2F2;
+  --color-state-deleted-text: #991B1B;
+  --color-status-approved: #15803D;
+  --color-status-approved-bg: #DCFCE7;
+  --color-status-approved-text: #166534;
+  --color-status-warning: #D97706;
+  --color-status-warning-bg: #FEF3C7;
+  --color-status-warning-text: #92400E;
+  --color-status-medium: #CA8A04;
+  --color-status-medium-bg: #FEF9C3;
+  --color-status-medium-text: #854D0E;
+  --color-status-critical: #DC2626;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+
+/* Material Symbols: clip the ligature text if the icon font cannot load (offline) */
+.icon { font-family: "Material Symbols Outlined"; font-weight: normal; font-style: normal; font-size: 20px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; font-feature-settings: "liga"; -webkit-font-feature-settings: "liga"; width: 1em; height: 1em; overflow: hidden; vertical-align: middle; flex-shrink: 0; user-select: none; }
+.icon-fill { font-variation-settings: "FILL" 1; }
+
+@keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .45; transform: scale(1.5);} }
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+@keyframes slide-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.slide-in { animation: slide-in .18s ease-out; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin .8s linear infinite; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+table.grid-table { width: 100%; border-collapse: collapse; }
+table.grid-table th { text-align: left; font-size: 12px; font-weight: 600; color: var(--color-on-surface-muted); padding: 10px 16px; background: var(--color-surface-subtle); border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+table.grid-table td { padding: 12px 16px; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
+table.grid-table tbody tr:hover { background: var(--color-surface-subtle); }

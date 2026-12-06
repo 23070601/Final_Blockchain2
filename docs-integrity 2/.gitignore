@@ -1,0 +1,13 @@
+node_modules/
+.env
+*.log
+!evidence/.gitkeep
+wallet/
+.env
+monitored-data/
+organizations/
+datasets/bench-*/
+daemon/data/
+backend/data/
+frontend/dist/
+frontend/node_modules
