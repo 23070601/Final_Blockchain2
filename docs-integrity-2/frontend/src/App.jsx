@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { LiveProvider, useAuth } from './state';
+import { useI18n } from './i18n';
 import { match, navigate, useRoute } from './router';
 import { Shell } from './layout';
 import { Spinner } from './ui';
@@ -17,21 +18,22 @@ import Ledger from './pages/Ledger';
 import Users from './pages/Users';
 
 const ROUTES = [
-  ['/dashboard', 'Overview', Dashboard],
-  ['/directories', 'Monitored directories', Directories],
-  ['/directories/:dirId/baselines', 'Baseline history', DirectoryBaselines],
-  ['/baselines', 'Baselines', Approvals],
-  ['/scans', 'Scan results', Scans],
-  ['/scans/:scanId', 'Scan detail', ScanDetail],
-  ['/incidents', 'Incidents', Incidents],
-  ['/incidents/:incidentId', 'Incident detail', IncidentDetail],
-  ['/attestation', 'Attestation lookup', Attestation],
-  ['/ledger', 'Ledger explorer', Ledger],
-  ['/users', 'User management', Users, ['ADMIN']]
+  ['/dashboard', 'nav.dashboard', Dashboard],
+  ['/directories', 'nav.directories', Directories],
+  ['/directories/:dirId/baselines', 'crumb.baselineHistory', DirectoryBaselines],
+  ['/baselines', 'nav.baselines', Approvals],
+  ['/scans', 'nav.scans', Scans],
+  ['/scans/:scanId', 'crumb.scanDetail', ScanDetail],
+  ['/incidents', 'nav.incidents', Incidents],
+  ['/incidents/:incidentId', 'crumb.incidentDetail', IncidentDetail],
+  ['/attestation', 'nav.attestation', Attestation],
+  ['/ledger', 'nav.ledger', Ledger],
+  ['/users', 'nav.users', Users, ['ADMIN']]
 ];
 
 export default function App() {
   const { user, ready } = useAuth();
+  const { t } = useI18n();
   const { path, query } = useRoute();
 
   useEffect(() => {
@@ -40,23 +42,23 @@ export default function App() {
     if (user && (path === '/login' || path === '/')) navigate('/dashboard');
   }, [user, ready, path]);
 
-  if (!ready) return <Spinner label="Restoring your session…" />;
+  if (!ready) return <Spinner label={t('common.restoringSession')} />;
   if (!user) return <Login />;
 
-  for (const [pattern, crumb, Page, roles] of ROUTES) {
+  for (const [pattern, crumbKey, Page, roles] of ROUTES) {
     const params = match(pattern, path);
     if (!params) continue;
     if (roles && !roles.includes(user.role)) break;
     return (
       <LiveProvider>
-        <Shell crumb={crumb}><Page params={params} query={query} /></Shell>
+        <Shell crumb={t(crumbKey)}><Page params={params} query={query} /></Shell>
       </LiveProvider>
     );
   }
   return (
     <LiveProvider>
-      <Shell crumb="Not found">
-        <div className="py-20 text-center"><h1 className="text-2xl font-bold">Page not available</h1><p className="text-on-surface-muted mt-2">This page does not exist or your role cannot open it.</p><a className="text-primary underline mt-4 inline-block" href="#/dashboard">Back to overview</a></div>
+      <Shell crumb={t('common.notFoundCrumb')}>
+        <div className="py-20 text-center"><h1 className="text-2xl font-bold">{t('common.notFoundTitle')}</h1><p className="text-on-surface-muted mt-2">{t('common.notFoundDesc')}</p><a className="text-primary underline mt-4 inline-block" href="#/dashboard">{t('common.backOverview')}</a></div>
       </Shell>
     </LiveProvider>
   );

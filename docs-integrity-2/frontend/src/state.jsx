@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api, getToken, setToken } from './api';
+import { useI18n } from './i18n';
 
 /* ---------------- Toasts ---------------- */
 const ToastCtx = createContext(null);
@@ -74,11 +75,14 @@ const ALL_EVENTS = [...ALERT_EVENTS, 'directory.updated', 'job.done', 'job.faile
 
 export function LiveProvider({ children }) {
   const { user } = useAuth();
+  const { t, tagLabel } = useI18n();
   const toast = useToast();
   const [connected, setConnected] = useState(false);
   const [alerts, setAlerts] = useState([]);
   const [unread, setUnread] = useState(0);
   const subs = useRef(new Set());
+  const i18nRef = useRef({ t, tagLabel });
+  i18nRef.current = { t, tagLabel };
 
   useEffect(() => {
     if (!user) return undefined;
@@ -94,8 +98,9 @@ export function LiveProvider({ children }) {
           setAlerts((a) => [{ id: Math.random().toString(36).slice(2), name, data, at: new Date().toISOString() }, ...a].slice(0, 30));
           setUnread((n) => n + 1);
         }
-        if (name === 'incident.opened') toast.push({ type: 'critical', title: `${(data.severity || 'New').toString()} incident on ${data.dirId}`, message: `${data.findingCount ?? ''} finding(s) detected. Open the incident to investigate.`, duration: 12000 });
-        if (name === 'baseline.proposed' && user.role === 'AUDITOR') toast.push({ type: 'info', title: 'Baseline awaiting your approval', message: `${data.dirId} v${data.version}` });
+        const { t: tr, tagLabel: tl } = i18nRef.current;
+        if (name === 'incident.opened') toast.push({ type: 'critical', title: tr('live.incidentToastTitle', { severity: data.severity ? tl(data.severity) : '', dirId: data.dirId }), message: tr('live.incidentToastMsg', { count: data.findingCount ?? '' }), duration: 12000 });
+        if (name === 'baseline.proposed' && user.role === 'AUDITOR') toast.push({ type: 'info', title: tr('live.baselineToastTitle'), message: `${data.dirId} v${data.version}` });
       });
     }
     return () => { es.close(); setConnected(false); };

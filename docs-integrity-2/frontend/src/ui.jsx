@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { shortHash } from './format';
+import { useI18n } from './i18n';
 
 export const Icon = ({ name, fill, className = '' }) => <span aria-hidden="true" className={`icon ${fill ? 'icon-fill' : ''} ${className}`}>{name}</span>;
 
@@ -76,10 +77,11 @@ const TAGS = {
   VALID: ['Valid', 'check_circle', 'bg-status-approved-bg text-status-approved-text']
 };
 export function Tag({ kind, label, small }) {
-  const [text, icon, cls] = TAGS[kind] || [kind, 'label', 'bg-state-unchanged-bg text-state-unchanged'];
+  const { tagLabel } = useI18n();
+  const [, icon, cls] = TAGS[kind] || [kind, 'label', 'bg-state-unchanged-bg text-state-unchanged'];
   return (
     <span className={`inline-flex items-center gap-1 rounded-full font-medium whitespace-nowrap ${small ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'} ${cls}`}>
-      <Icon name={icon} fill className="!text-[14px]" />{label || text}
+      <Icon name={icon} fill className="!text-[14px]" />{label || tagLabel(kind)}
     </span>
   );
 }
@@ -91,12 +93,13 @@ export function Mono({ children, className = '', nowrap, ...rest }) {
   return <span {...rest} className={`font-mono text-[12.5px] ${nowrap ? 'whitespace-nowrap' : 'break-all'} ${className}`}>{children}</span>;
 }
 export function CopyValue({ value, short, label }) {
+  const { t } = useI18n();
   const [ok, setOk] = useState(false);
   if (!value) return <span className="text-on-surface-muted">—</span>;
   return (
     <span className="inline-flex items-center gap-1.5 max-w-full">
       <Mono title={value}>{short ? shortHash(value, short, 6) : value}</Mono>
-      <button type="button" aria-label={`Copy ${label || 'value'}`} className="text-on-surface-muted hover:text-primary shrink-0"
+      <button type="button" aria-label={t('common.copy', { label: label || t('common.value') })} className="text-on-surface-muted hover:text-primary shrink-0"
         onClick={() => { navigator.clipboard?.writeText(value); setOk(true); setTimeout(() => setOk(false), 1200); }}>
         <Icon name={ok ? 'check' : 'content_copy'} className="!text-[15px]" />
       </button>
@@ -105,9 +108,10 @@ export function CopyValue({ value, short, label }) {
 }
 
 /* ---------- Layout helpers ---------- */
-export const Spinner = ({ label = 'Loading…' }) => (
-  <div className="flex items-center justify-center gap-2 py-16 text-on-surface-muted"><span className="icon spin">progress_activity</span>{label}</div>
-);
+export const Spinner = ({ label }) => {
+  const { t } = useI18n();
+  return <div className="flex items-center justify-center gap-2 py-16 text-on-surface-muted"><span className="icon spin">progress_activity</span>{label || t('common.loading')}</div>;
+};
 export const EmptyState = ({ icon = 'inbox', title, children, action }) => (
   <div className="flex flex-col items-center text-center py-14 px-6">
     <div className="w-14 h-14 rounded-full bg-surface-subtle border border-border flex items-center justify-center mb-4"><Icon name={icon} className="!text-[28px] text-on-surface-muted" /></div>
@@ -116,13 +120,16 @@ export const EmptyState = ({ icon = 'inbox', title, children, action }) => (
     {action && <div className="mt-4">{action}</div>}
   </div>
 );
-export const ErrorBox = ({ error, onRetry }) => (
-  <div role="alert" className="flex items-start gap-3 rounded-lg border border-state-deleted bg-state-deleted-bg text-state-deleted-text px-4 py-3">
-    <Icon name="error" fill />
-    <div className="flex-1"><div className="font-semibold">Something went wrong</div><div className="text-sm">{error?.message || 'Unknown error'}{error?.details?.rawMessage ? ` (${error.details.rawMessage})` : ''}</div></div>
-    {onRetry && <Button size="sm" onClick={onRetry}>Retry</Button>}
-  </div>
-);
+export const ErrorBox = ({ error, onRetry }) => {
+  const { t, errText } = useI18n();
+  return (
+    <div role="alert" className="flex items-start gap-3 rounded-lg border border-state-deleted bg-state-deleted-bg text-state-deleted-text px-4 py-3">
+      <Icon name="error" fill />
+      <div className="flex-1"><div className="font-semibold">{t('common.errorTitle')}</div><div className="text-sm">{errText(error)}{error?.details?.rawMessage && error.details.rawMessage !== errText(error) ? ` (${error.details.rawMessage})` : ''}</div></div>
+      {onRetry && <Button size="sm" onClick={onRetry}>{t('common.retry')}</Button>}
+    </div>
+  );
+};
 export const Alert = ({ tone = 'info', icon, title, children }) => {
   const c = { info: 'border-primary/30 bg-primary-container text-primary', warn: 'border-status-warning/40 bg-status-warning-bg text-status-warning-text', danger: 'border-state-deleted/40 bg-state-deleted-bg text-state-deleted-text', ok: 'border-status-approved/30 bg-status-approved-bg text-status-approved-text' }[tone];
   return (
@@ -179,14 +186,15 @@ export function Tabs({ tabs, value, onChange }) {
   );
 }
 export function Pagination({ total, limit, offset, onChange }) {
+  const { t } = useI18n();
   if (total <= limit) return null;
   const page = Math.floor(offset / limit), pages = Math.ceil(total / limit);
   return (
     <div className="flex items-center justify-between px-5 py-3 border-t border-border text-sm text-on-surface-muted">
-      <span>Showing {offset + 1}–{Math.min(total, offset + limit)} of {total}</span>
+      <span>{t('common.showing', { from: offset + 1, to: Math.min(total, offset + limit), total })}</span>
       <div className="flex gap-2">
-        <Button size="sm" disabled={page === 0} onClick={() => onChange((page - 1) * limit)} icon="chevron_left">Previous</Button>
-        <Button size="sm" disabled={page >= pages - 1} onClick={() => onChange((page + 1) * limit)}>Next<Icon name="chevron_right" className="!text-[18px]" /></Button>
+        <Button size="sm" disabled={page === 0} onClick={() => onChange((page - 1) * limit)} icon="chevron_left">{t('common.previous')}</Button>
+        <Button size="sm" disabled={page >= pages - 1} onClick={() => onChange((page + 1) * limit)}>{t('common.next')}<Icon name="chevron_right" className="!text-[18px]" /></Button>
       </div>
     </div>
   );
@@ -201,6 +209,7 @@ function useEscape(onClose) {
   }, [onClose]);
 }
 export function Modal({ title, onClose, children, footer, width = 'max-w-lg' }) {
+  const { t } = useI18n();
   useEscape(onClose);
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus(); }, []);
@@ -209,7 +218,7 @@ export function Modal({ title, onClose, children, footer, width = 'max-w-lg' }) 
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`relative w-full ${width} bg-surface rounded-lg shadow-2xl slide-in focus:outline-none`}>
         <header className="flex items-center justify-between px-6 py-4 border-b border-border"><h2 className="text-lg font-semibold">{title}</h2>
-          <button aria-label="Close" onClick={onClose} className="text-on-surface-muted hover:text-on-surface"><Icon name="close" /></button></header>
+          <button aria-label={t('common.close')} onClick={onClose} className="text-on-surface-muted hover:text-on-surface"><Icon name="close" /></button></header>
         <div className="px-6 py-5">{children}</div>
         {footer && <footer className="flex justify-end gap-2 px-6 py-4 border-t border-border bg-surface-subtle rounded-b-lg">{footer}</footer>}
       </div>
@@ -217,22 +226,24 @@ export function Modal({ title, onClose, children, footer, width = 'max-w-lg' }) 
   );
 }
 export function Drawer({ title, onClose, children, footer, width = 'w-[460px]' }) {
+  const { t } = useI18n();
   useEscape(onClose);
   return (
     <div className="fixed inset-0 z-50">
       <div className="absolute inset-0 bg-black/30" onClick={onClose} />
       <aside role="dialog" aria-modal="true" aria-label={title} className={`absolute right-0 top-0 h-full ${width} max-w-full bg-surface shadow-2xl flex flex-col slide-in`}>
         <header className="flex items-center justify-between px-6 h-16 border-b border-border shrink-0"><h2 className="text-lg font-semibold">{title}</h2>
-          <button aria-label="Close" onClick={onClose} className="text-on-surface-muted hover:text-on-surface"><Icon name="close" /></button></header>
+          <button aria-label={t('common.close')} onClick={onClose} className="text-on-surface-muted hover:text-on-surface"><Icon name="close" /></button></header>
         <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
         {footer && <footer className="flex justify-end gap-2 px-6 py-4 border-t border-border bg-surface-subtle shrink-0">{footer}</footer>}
       </aside>
     </div>
   );
 }
-export function Confirm({ title, children, confirmLabel = 'Confirm', variant = 'primary', busy, onConfirm, onClose }) {
+export function Confirm({ title, children, confirmLabel, variant = 'primary', busy, onConfirm, onClose }) {
+  const { t } = useI18n();
   return (
-    <Modal title={title} onClose={onClose} footer={<><Button onClick={onClose}>Cancel</Button><Button variant={variant} loading={busy} onClick={onConfirm}>{confirmLabel}</Button></>}>
+    <Modal title={title} onClose={onClose} footer={<><Button onClick={onClose}>{t('common.cancel')}</Button><Button variant={variant} loading={busy} onClick={onConfirm}>{confirmLabel || t('common.confirm')}</Button></>}>
       <div className="text-sm text-on-surface">{children}</div>
     </Modal>
   );
